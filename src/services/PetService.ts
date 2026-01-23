@@ -36,6 +36,16 @@ class PetService {
       console.error("Erro ao salvar pet:", erro);
     }
   }
+  // Envia um aviso para o computador central apagar o pet pelo ID dele
+async deletePet(id: number) {
+  try {
+    await api.delete(`/pets/${id}`);
+    this.buscarTodos(); // Atualiza a lista para mostrar que o pet sumiu
+  } catch (erro) {
+    console.error("Erro ao apagar pet:", erro);
+  }
+}
 }
 
 export const petService = new PetService();
+
