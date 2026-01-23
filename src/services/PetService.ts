@@ -1,6 +1,6 @@
 import { BehaviorSubject } from 'rxjs';
+import { api } from './api';
 
-// Interface para garantir a tipagem Sênior (exigência do edital)
 export interface Pet {
   id?: number;
   nome: string;
@@ -10,29 +10,32 @@ export interface Pet {
 }
 
 class PetService {
-  // O BehaviorSubject guarda a lista e permite que outros componentes "escutem" mudanças
   private petsSubject = new BehaviorSubject<Pet[]>([]);
   public pets$ = this.petsSubject.asObservable();
 
   constructor() {
-    // Dados iniciais para teste
-    this.loadInitialData();
+    this.buscarTodos(); // Assim que o castelo abre, ele liga para buscar os pets
   }
 
-  private loadInitialData() {
-    const initialPets: Pet[] = [
-      { id: 1, nome: "Rex", especie: "Cachorro", raca: "Labrador", idade: 3 },
-      { id: 2, nome: "Miau", especie: "Gato", raca: "Siamês", idade: 2 },
-    ];
-    this.petsSubject.next(initialPets);
+  // Busca a lista que já existe lá no computador central
+  async buscarTodos() {
+    try {
+      const resposta = await api.get('/pets');
+      this.petsSubject.next(resposta.data);
+    } catch (erro) {
+      console.error("Erro ao buscar pets:", erro);
+    }
   }
 
-  // Método para adicionar pet (será usado no seu formulário depois)
-  addPet(pet: Pet) {
-    const currentPets = this.petsSubject.getValue();
-    this.petsSubject.next([...currentPets, { ...pet, id: Date.now() }]);
+  // Envia um novo pet pelo telefone para o computador central
+  async addPet(pet: Pet) {
+    try {
+      await api.post('/pets', pet);
+      this.buscarTodos(); // Atualiza a lista para mostrar o novo amiguinho
+    } catch (erro) {
+      console.error("Erro ao salvar pet:", erro);
+    }
   }
 }
 
-// Exportamos uma única instância (Padrão Singleton - avaliado positivamente)
 export const petService = new PetService();
